@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F16 | Barber Street Talant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ffffff;
+            --accent: #ef4444; 
+            --bg: #0a0a0a;
+        }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: var(--bg);
+            color: var(--primary);
+            overflow-x: hidden;
+        }
+        h1, h2, .font-heading {
+            font-family: 'Archivo Black', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: -0.04em;
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .outline-text {
+            -webkit-text-stroke: 1px rgba(255,255,255,0.1);
+            color: transparent;
+        }
+        
+        /* Grille Calendrier Custom */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+        }
+        .calendar-day {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .calendar-day::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .calendar-day:hover:not(.disabled) {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--accent);
+        }
+        .calendar-day.selected {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+        }
+        .calendar-day.disabled {
+            opacity: 0.1;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .calendar-day.today {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        .radar-scan {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+            box-shadow: 0 0 15px var(--accent);
+            animation: scan 2s linear infinite;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 20;
+        }
+        .scanning .radar-scan {
+            opacity: 0.5;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .slot-btn:disabled {
+            opacity: 0.1;
+            background: #1a1a1a;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        .admin-input {
+            background: #1a1a1a;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .admin-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+    </style>
+</head>
+<body class="selection:bg-red-600 selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-4 flex justify-between items-center border-b border-white/5 bg-black/80 backdrop-blur-xl">
+        <a href="#" class="text-2xl font-heading tracking-tighter">F16<span class="text-red-600">.</span></a>
+        <div class="flex gap-6 text-[10px] font-bold uppercase tracking-widest">
+            <button onclick="scrollToSection('booking')" class="hover:text-red-500 transition-colors">Réserver</button>
+            <button id="adminToggle" class="bg-white text-black px-4 py-1.5 rounded-sm hover:bg-red-600 hover:text-white transition-all">Admin</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex flex-col justify-center px-6 md:px-20 relative pt-20">
+        <div class="absolute top-1/4 right-0 text-[25vw] font-heading outline-text opacity-10 select-none leading-none">
+            TALANT<br>21
+        </div>
+        
+        <div class="relative z-10">
+            <div class="overflow-hidden mb-2">
+                <span class="block text-red-600 font-bold uppercase tracking-[0.4em] text-xs reveal">Private Barber / Talant</span>
+            </div>
+            <h1 class="text-7xl md:text-[12vw] leading-[0.85] mb-8 reveal" style="transition-delay: 100ms;">
+                FLOW<br><span class="text-red-600">RADAR.</span>
+            </h1>
+            <p class="max-w-md text-white/50 text-lg md:text-xl font-light leading-snug reveal" style="transition-delay: 200ms;">
+                Coupe chirurgicale à domicile. Pas de chichi, juste du dégradé à blanc et du contour laser.
+            </p>
+            <div class="mt-12 reveal" style="transition-delay: 300ms;">
+                <button onclick="scrollToSection('booking')" class="group flex items-center gap-4 bg-white text-black font-heading px-10 py-5 hover:bg-red-600 hover:text-white transition-all">
+                    RESERVE TON CRÉNEAU
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-24 grid grid-cols-2 md:grid-cols-4 gap-8 reveal" style="transition-delay: 400ms;">
+            <div class="border-l border-red-600/50 pl-4">
+                <span class="block text-xs text-white/30 uppercase mb-1">Timing</span>
+                <span class="font-bold text-sm uppercase">30 Min Top Chrono</span>
+            </div>
+            <div class="border-l border-red-600/50 pl-4">
+                <span class="block text-xs text-white/30 uppercase mb-1">Localisation</span>
+                <span class="font-bold text-sm uppercase">Talant (21)</span>
+            </div>
+            <div class="border-l border-red-600/50 pl-4">
+                <span class="block text-xs text-white/30 uppercase mb-1">Style</span>
+                <span class="font-bold text-sm uppercase">Précision F16</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section id="booking" class="min-h-screen bg-neutral-900 py-32 px-6 md:px-20">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col lg:flex-row gap-12">
+                <!-- Calendrier de Mission -->
+                <div class="lg:w-2/3 reveal">
+                    <h2 class="text-5xl md:text-7xl mb-8 leading-none">CALENDRIER<br><span class="text-red-600 text-3xl md:text-5xl">DE MISSION</span></h2>
+                    
+                    <div class="bg-black border border-white/5 rounded-lg overflow-hidden relative shadow-2xl p-6 md:p-10" id="calendarContainer">
+                        <div class="radar-scan"></div>
+                        
+                        <div class="flex justify-between items-center mb-10">
+                            <button id="prevMonth" class="p-2 hover:text-red-600 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                            </button>
+                            <h3 id="currentMonthYear" class="font-heading text-xl tracking-wider text-center flex-1">CHARGEMENT...</h3>
+                            <button id="nextMonth" class="p-2 hover:text-red-600 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-7 gap-2 mb-2 text-center text-[10px] uppercase font-bold text-white/20">
+                            <div>Lun</div><div>Mar</div><div>Mer</div><div>Jeu</div><div>Ven</div><div>Sam</div><div>Dim</div>
+                        </div>
+                        
+                        <div id="calendarGrid" class="calendar-grid"></div>
+                    </div>
+
+                    <div id="statusMessage" class="hidden mt-6 p-4 rounded-md text-sm font-bold uppercase tracking-wider text-center"></div>
+                    
+                    <div id="slotsWrapper" class="mt-12 opacity-0 transform translate-y-4 transition-all duration-500">
+                        <h4 class="text-xs font-bold uppercase tracking-[0.3em] text-white/30 mb-6">Créneaux Disponibles</h4>
+                        <div id="slotsContainer" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3"></div>
+                    </div>
+                </div>
+
+                <!-- Récapitulatif -->
+                <div class="lg:w-1/3 flex flex-col justify-center items-center text-center p-12 bg-red-600 text-white rounded-lg reveal" style="transition-delay: 200ms;">
+                    <div id="selectionSummary" class="opacity-0 transition-all transform translate-y-4 w-full">
+                        <span class="text-xs font-bold uppercase tracking-[0.5em] mb-4 block">Cible Identifiée</span>
+                        <h3 class="text-5xl font-heading mb-2" id="summaryTime">--:--</h3>
+                        <p class="text-black/80 font-bold uppercase mb-12" id="summaryDate">Aucune date</p>
+                        
+                        <div class="space-y-4 w-full max-w-xs mx-auto">
+                            <input type="text" id="clientName" placeholder="TON BLAZE" class="w-full bg-white text-black font-bold border-none rounded-sm px-6 py-4 placeholder:text-black/30 focus:ring-4 focus:ring-black/10 outline-none uppercase text-center">
+                            <button id="confirmBooking" class="w-full bg-black text-white font-heading py-5 hover:bg-neutral-800 transition-all text-xs">CONFIRMER LE SLOT</button>
+                        </div>
+                    </div>
+                    <div id="emptySummary" class="font-heading text-4xl opacity-20 uppercase leading-none">
+                        SÉLECTIONNE<br>TON VOL
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Panel -->
+    <div id="adminModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/95 backdrop-blur-md" onclick="toggleAdmin(false)"></div>
+        <div class="relative w-full max-w-5xl h-[85vh] bg-neutral-900 border border-white/10 rounded-lg overflow-hidden flex flex-col">
+            <div class="p-8 border-b border-white/5 flex justify-between items-center bg-black">
+                <h2 class="text-2xl font-heading">QG F16<span class="text-red-600">.</span></h2>
+                <div class="flex gap-2">
+                    <button id="adminLogoutBtn" class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded uppercase text-xs font-bold hidden">Se déconnecter</button>
+                    <button onclick="toggleAdmin(false)" class="bg-white/10 hover:bg-white/20 px-4 py-2 rounded uppercase text-xs font-bold">Fermer</button>
+                </div>
+            </div>
+            <div class="flex-1 overflow-y-auto p-8 bg-neutral-900 space-y-12">
+                <!-- Admin Auth Panel -->
+                <div id="adminAuthPanel" class="bg-black/20 p-4 rounded-lg border border-white/5 mb-6">
+                    <h4 class="text-xs uppercase tracking-widest text-white/40 mb-3 font-bold">Connexion Admin</h4>
+                    <div class="flex gap-2 items-center mb-3">
+                        <input id="adminUserInput" placeholder="Identifiant" class="admin-input flex-1" />
+                        <input id="adminPassInput" placeholder="Mot de passe" type="password" class="admin-input flex-1" />
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="adminLoginBtn" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 text-xs font-bold">Se connecter</button>
+                        <button id="adminCreateBtn" class="bg-white text-black px-4 py-2 text-xs font-bold">Créer compte</button>
+                        <span id="adminStatus" class="text-white/40 text-xs ml-auto self-center"></span>
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-12">
+                    <div class="bg-black/40 p-6 rounded-lg border border-white/5">
+                        <h3 class="text-xs uppercase tracking-widest text-red-500 mb-6 font-bold">Heures d'Engagement</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-4">
+                                <label class="text-xs font-bold text-white/50 w-24">DÉBUT</label>
+                                <input type="number" id="startHourInput" min="0" max="23" value="10" class="admin-input flex-1">
+                                <span class="text-xs font-bold">H00</span>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <label class="text-xs font-bold text-white/50 w-24">FIN</label>
+                                <input type="number" id="endHourInput" min="0" max="23" value="20" class="admin-input flex-1">
+                                <span class="text-xs font-bold">H00</span>
+                            </div>
+                            <button id="saveSchedule" class="w-full bg-red-600 hover:bg-red-700 text-white py-3 font-heading text-xs mt-4">METTRE À JOUR LES HORAIRES</button>
+                        </div>
+                    </div>
+                    <div class="bg-black/40 p-6 rounded-lg border border-white/5">
+                        <h3 class="text-xs uppercase tracking-widest text-red-500 mb-6 font-bold">Bloquer une date (Repos)</h3>
+                        <div class="flex gap-2 mb-8">
+                            <input type="date" id="blockDatePicker" class="flex-1 admin-input">
+                            <button id="addBlockedDay" class="bg-red-600 hover:bg-red-700 text-white px-6 py-3 font-heading text-xs">BLOQUER</button>
+                        </div>
+                        <div id="blockedDaysList" class="space-y-2 max-h-40 overflow-y-auto pr-2"></div>
+                    </div>
+                </div>
+                <div class="bg-black/20 p-6 rounded-lg border border-white/5">
+                    <h3 class="text-xs uppercase tracking-widest text-red-500 mb-6 font-bold">Liste des RDV</h3>
+                    <div id="adminAppointmentsList" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[200] px-8 py-4 bg-red-600 text-white font-bold uppercase text-xs tracking-widest opacity-0 translate-y-10 transition-all duration-300 pointer-events-none">
+        MISSION MISE À JOUR
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, onSnapshot, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Init (Uses environment variables in test, or empty config)
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "" };
+        const firebaseEnabled = firebaseConfig && firebaseConfig.apiKey;
+        let app = null;
+        let auth = null;
+        let db = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'f16-barber-v1';
+        if (firebaseEnabled) {
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+            } catch (e) {
+                console.warn('Firebase init failed:', e);
+                app = auth = db = null;
+            }
+        } else {
+            console.warn('Firebase not configured — skipping backend initialization.');
+        }
+
+        let user = null;
+        let appointments = [];
+        let blockedDays = [];
+        let scheduleConfig = { start: 10, end: 20 };
+        let selectedDate = null;
+        let selectedSlot = null;
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+
+        const initAuth = async () => {
+            if (!auth) return;
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+        };
+        if (auth) {
+            initAuth();
+            onAuthStateChanged(auth, (u) => {
+                user = u;
+                if (user) initRealtime();
+            });
+        } else {
+            // No backend — load local data for appointments/blocked days
+            console.info('Running without Firebase — using localStorage fallback.');
+            loadLocalData();
+        }
+
+        // Firestore refs (only when db available)
+        let apptsRef = null;
+        let blockedRef = null;
+        let configDocRef = null;
+        if (db) {
+            apptsRef = collection(db, 'artifacts', appId, 'public', 'data', 'appointments');
+            blockedRef = collection(db, 'artifacts', appId, 'public', 'data', 'blockedDays');
+            configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'schedule');
+        }
+
+        // Local fallback storage helpers (when Firebase not configured)
+        function loadLocalData() {
+            try {
+                appointments = JSON.parse(localStorage.getItem('f16_appointments') || '[]');
+            } catch (e) { appointments = []; }
+            try {
+                blockedDays = JSON.parse(localStorage.getItem('f16_blockedDays') || '[]');
+            } catch (e) { blockedDays = []; }
+            try {
+                scheduleConfig = JSON.parse(localStorage.getItem('f16_scheduleConfig') || JSON.stringify(scheduleConfig));
+            } catch (e) { /* keep default */ }
+            document.getElementById('startHourInput').value = scheduleConfig.start;
+            document.getElementById('endHourInput').value = scheduleConfig.end;
+            renderCalendar();
+            renderSlots();
+            renderAdminView();
+            renderAdminBlocked();
+        }
+
+        async function saveAppointmentRemoteOrLocal(appt) {
+            if (db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'appointments', crypto.randomUUID()), appt);
+            } else {
+                appt.id = 'local-' + Date.now() + '-' + Math.floor(Math.random()*1000);
+                appointments.push(appt);
+                localStorage.setItem('f16_appointments', JSON.stringify(appointments));
+                renderSlots();
+                renderAdminView();
+            }
+        }
+
+        async function addBlockedDayRemoteOrLocal(d) {
+            if (db) {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'blockedDays', d), { date: d });
+            } else {
+                if (!blockedDays.includes(d)) blockedDays.push(d);
+                localStorage.setItem('f16_blockedDays', JSON.stringify(blockedDays));
+                renderCalendar();
+                renderSlots();
+                renderAdminBlocked();
+            }
+        }
+
+        async function removeBlockedDayRemoteOrLocal(d) {
+            if (db) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'blockedDays', d));
+            } else {
+                blockedDays = blockedDays.filter(x => x !== d);
+                localStorage.setItem('f16_blockedDays', JSON.stringify(blockedDays));
+                renderCalendar();
+                renderSlots();
+                renderAdminBlocked();
+            }
+        }
+
+        async function deleteAppointmentRemoteOrLocal(id) {
+            if (db) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'appointments', id));
+            } else {
+                appointments = appointments.filter(a => a.id !== id);
+                localStorage.setItem('f16_appointments', JSON.stringify(appointments));
+                renderSlots();
+                renderAdminView();
+            }
+        }
+
+        async function saveConfigRemoteOrLocal(cfg) {
+            if (db && configDocRef) {
+                await setDoc(configDocRef, cfg);
+            } else {
+                scheduleConfig = cfg;
+                localStorage.setItem('f16_scheduleConfig', JSON.stringify(scheduleConfig));
+                document.getElementById('startHourInput').value = scheduleConfig.start;
+                document.getElementById('endHourInput').value = scheduleConfig.end;
+                renderSlots();
+            }
+        }
+
+        // --- Admin local auth helpers (client-side) ---
+        async function hashString(input) {
+            const enc = new TextEncoder();
+            const data = enc.encode(input);
+            const hash = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function getAdminCreds() {
+            try { return JSON.parse(localStorage.getItem('f16_admin') || 'null'); } catch (e) { return null; }
+        }
+
+        async function setAdminCreds(user, pass) {
+            const h = await hashString(pass);
+            localStorage.setItem('f16_admin', JSON.stringify({ user, hash: h }));
+            sessionStorage.setItem('f16_admin_logged', user);
+            document.getElementById('adminLogoutBtn').classList.remove('hidden');
+        }
+
+        function isAdminLoggedIn() {
+            return !!sessionStorage.getItem('f16_admin_logged');
+        }
+
+        async function loginAdmin(user, pass) {
+            const creds = getAdminCreds();
+            if (!creds) return false;
+            if (creds.user !== user) return false;
+            const h = await hashString(pass);
+            if (h === creds.hash) {
+                sessionStorage.setItem('f16_admin_logged', user);
+                document.getElementById('adminLogoutBtn').classList.remove('hidden');
+                return true;
+            }
+            return false;
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem('f16_admin_logged');
+            document.getElementById('adminLogoutBtn').classList.add('hidden');
+            toggleAdmin(false);
+            showToast('Déconnecté');
+        }
+
+        // wire logout button
+        document.addEventListener('DOMContentLoaded', () => {
+            const out = document.getElementById('adminLogoutBtn');
+            if (out) out.addEventListener('click', () => logoutAdmin());
+            if (isAdminLoggedIn() && out) out.classList.remove('hidden');
+
+            // wire admin auth buttons
+            const loginBtn = document.getElementById('adminLoginBtn');
+            const createBtn = document.getElementById('adminCreateBtn');
+            const userIn = document.getElementById('adminUserInput');
+            const passIn = document.getElementById('adminPassInput');
+            const status = document.getElementById('adminStatus');
+            if (loginBtn) loginBtn.addEventListener('click', async () => {
+                const u = userIn.value && userIn.value.trim();
+                const p = passIn.value && passIn.value.trim();
+                if (!u || !p) { showToast('Renseignez identifiant et mot de passe'); return; }
+                const ok = await loginAdmin(u, p);
+                if (ok) { status.textContent = 'Connecté'; showToast('Bienvenue'); renderAdminView(); renderAdminBlocked(); toggleAdmin(true); }
+                else { status.textContent = 'Échec'; showToast('Accès refusé'); }
+            });
+            if (createBtn) createBtn.addEventListener('click', async () => {
+                const u = userIn.value && userIn.value.trim();
+                const p = passIn.value && passIn.value.trim();
+                if (!u || !p) { showToast('Renseignez identifiant et mot de passe'); return; }
+                if (!confirm('Créer ce compte admin ?')) return;
+                await setAdminCreds(u, p);
+                status.textContent = 'Admin créé';
+                showToast('Admin créé');
+                renderAdminView(); renderAdminBlocked(); toggleAdmin(true);
+            });
+        });
+        // also set immediately (script is at body end)
+        const _outBtn = document.getElementById('adminLogoutBtn');
+        if (_outBtn && isAdminLoggedIn()) _outBtn.classList.remove('hidden');
+
+        function initRealtime() {
+            onSnapshot(apptsRef, (snap) => {
+                appointments = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderSlots();
+                renderAdminView();
+            });
+            onSnapshot(blockedRef, (snap) => {
+                blockedDays = snap.docs.map(d => d.data().date);
+                renderCalendar();
+                renderSlots();
+                renderAdminBlocked();
+            });
+            onSnapshot(configDocRef, (snap) => {
+                if (snap.exists()) {
+                    scheduleConfig = snap.data();
+                    document.getElementById('startHourInput').value = scheduleConfig.start;
+                    document.getElementById('endHourInput').value = scheduleConfig.end;
+                    renderSlots();
+                }
+            });
+        }
+
+        document.getElementById('saveSchedule').onclick = async () => {
+            const start = parseInt(document.getElementById('startHourInput').value);
+            const end = parseInt(document.getElementById('endHourInput').value);
+            if (start >= end) return showToast("PARAMÈTRES INVALIDES");
+            if (!isAdminLoggedIn()) return showToast('Connectez-vous en admin pour modifier');
+            if (!auth && !db) {
+                await saveConfigRemoteOrLocal({ start, end });
+                showToast("HORAIRES MIS À JOUR (LOCAL)");
+                return;
+            }
+            if (!user) return showToast("BACKEND NON AUTHENTIFIÉ");
+            await saveConfigRemoteOrLocal({ start, end });
+            showToast("HORAIRES MIS À JOUR");
+        };
+
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const monthLabel = document.getElementById('currentMonthYear');
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+            monthLabel.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+            // build grid using buttons for accessibility (keyboard focusable) and avoid unsafe HTML insertion
+            grid.innerHTML = '';
+            let startOffset = firstDay === 0 ? 6 : firstDay - 1;
+            for (let i = 0; i < startOffset; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'calendar-day disabled';
+                grid.appendChild(empty);
+            }
+            const today = new Date(); today.setHours(0,0,0,0);
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const dateObj = new Date(currentYear, currentMonth, day);
+                const isPast = dateObj < today;
+                const isBlocked = blockedDays.includes(dateStr);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `calendar-day ${isPast || isBlocked ? 'disabled' : ''} ${selectedDate === dateStr ? 'selected' : ''}`;
+                btn.textContent = day;
+                btn.setAttribute('aria-label', dateStr);
+                if (isPast || isBlocked) {
+                    btn.disabled = true;
+                } else {
+                    btn.addEventListener('click', () => window.selectDate(dateStr));
+                    btn.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') window.selectDate(dateStr); });
+                }
+                grid.appendChild(btn);
+            }
+        }
+
+        window.selectDate = (dateStr) => {
+            selectedDate = dateStr;
+            const container = document.getElementById('calendarContainer');
+            container.classList.add('scanning');
+            setTimeout(() => {
+                container.classList.remove('scanning');
+                renderCalendar();
+                renderSlots();
+                document.getElementById('slotsWrapper').classList.remove('opacity-0', 'translate-y-4');
+            }, 500);
+        };
+
+        document.getElementById('prevMonth').onclick = () => { currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; } renderCalendar(); };
+        document.getElementById('nextMonth').onclick = () => { currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; } renderCalendar(); };
+
+        const renderSlots = () => {
+            const container = document.getElementById('slotsContainer');
+            const statusMsg = document.getElementById('statusMessage');
+            const slotsWrapper = document.getElementById('slotsWrapper');
+            if (!selectedDate) {
+                container.innerHTML = '';
+                slotsWrapper.classList.add('opacity-0');
+                return;
+            }
+            if (blockedDays.includes(selectedDate)) {
+                container.innerHTML = "";
+                statusMsg.textContent = "PAS DE COUPE CE JOUR.";
+                statusMsg.classList.remove('hidden');
+                statusMsg.classList.add('mt-6','p-4','rounded-md','text-sm','bg-red-600','text-white','block','font-bold','text-center');
+                slotsWrapper.classList.add('opacity-0');
+                return;
+            } else {
+                statusMsg.classList.add('hidden');
+                statusMsg.textContent = '';
+            }
+            const slots = [];
+            for (let h = scheduleConfig.start; h < scheduleConfig.end; h++) { slots.push(`${h}:00`, `${h}:30`); }
+            container.innerHTML = '';
+            slots.forEach(time => {
+                const isBooked = appointments.some(a => a.date === selectedDate && a.time === time);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `slot-btn border border-white/10 rounded-sm py-4 text-[11px] font-bold transition-all ${isBooked ? 'text-white/5 bg-neutral-800' : ''}`;
+                btn.dataset.time = time;
+                btn.textContent = time;
+                if (isBooked) {
+                    btn.disabled = true;
+                } else {
+                    btn.addEventListener('click', () => window.handleSlotSelection(time));
+                }
+                container.appendChild(btn);
+            });
+        };
+
+        window.handleSlotSelection = (time) => {
+            selectedSlot = time;
+            document.querySelectorAll('.slot-btn').forEach(btn => btn.classList.remove('bg-red-600', 'text-white'));
+            const activeBtn = document.querySelector(`.slot-btn[data-time="${time}"]`);
+            if (activeBtn) activeBtn.classList.add('bg-red-600', 'text-white');
+            document.getElementById('emptySummary').classList.add('hidden');
+            document.getElementById('selectionSummary').classList.remove('opacity-0', 'translate-y-4');
+            document.getElementById('summaryTime').textContent = time;
+            // parse YYYY-MM-DD safely to avoid timezone issues
+            if (selectedDate) {
+                const [y,m,d] = selectedDate.split('-');
+                const dt = new Date(+y, +m - 1, +d);
+                document.getElementById('summaryDate').textContent = dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
+            } else {
+                document.getElementById('summaryDate').textContent = 'Aucune date';
+            }
+        };
+
+        document.getElementById('confirmBooking').onclick = async () => {
+            const name = document.getElementById('clientName').value;
+            if (!name) return showToast("ENTRE TON BLAZE");
+            if (!selectedDate || !selectedSlot) return showToast('Sélectionnez une date et un créneau');
+            const appt = { date: selectedDate, time: selectedSlot, clientName: name, createdAt: new Date().toISOString() };
+            await saveAppointmentRemoteOrLocal(appt);
+            // clear selection
+            selectedSlot = null;
+            document.getElementById('clientName').value = "";
+            document.getElementById('selectionSummary').classList.add('opacity-0');
+            document.getElementById('emptySummary').classList.remove('hidden');
+            renderSlots();
+            renderAdminView();
+        };
+
+        document.getElementById('addBlockedDay').onclick = async () => {
+            if (!isAdminLoggedIn()) return showToast('Connectez-vous en admin pour bloquer une date');
+            const d = document.getElementById('blockDatePicker').value;
+            if (!d) return showToast('Sélectionnez une date');
+            await addBlockedDayRemoteOrLocal(d);
+            showToast('Date bloquée');
+        };
+
+        window.unblockDay = async (d) => {
+            if (!isAdminLoggedIn()) return showToast('Connectez-vous en admin pour débloquer');
+            await removeBlockedDayRemoteOrLocal(d);
+            showToast('Date débloquée');
+        };
+        window.cancelAppt = async (id) => {
+            if (!isAdminLoggedIn()) return showToast('Connectez-vous en admin pour annuler');
+            await deleteAppointmentRemoteOrLocal(id);
+            showToast('RDV supprimé');
+        };
+
+        function renderAdminBlocked() {
+            const list = document.getElementById('blockedDaysList');
+            list.innerHTML = '';
+            if (!Array.isArray(blockedDays)) return;
+            blockedDays.forEach(d => {
+                const row = document.createElement('div');
+                row.className = 'flex justify-between bg-black p-4 mb-2';
+                const label = document.createElement('span');
+                label.className = 'text-xs font-bold uppercase';
+                label.textContent = d;
+                const btn = document.createElement('button');
+                btn.className = 'text-red-500';
+                btn.type = 'button';
+                btn.textContent = 'OUVRIR';
+                btn.addEventListener('click', () => window.unblockDay(d));
+                row.appendChild(label);
+                row.appendChild(btn);
+                list.appendChild(row);
+            });
+        }
+
+        function renderAdminView() {
+                    const container = document.getElementById('adminAppointmentsList');
+                    container.innerHTML = '';
+                    if (!isAdminLoggedIn()) {
+                        const p = document.createElement('p');
+                        p.className = 'text-white/30 text-sm italic';
+                        p.textContent = "Admin verrouillé. Cliquez sur 'Admin' pour vous connecter.";
+                        container.appendChild(p);
+                        return;
+                    }
+                    const sorted = [...appointments].sort((a,b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+                    if (!sorted.length) {
+                        const p = document.createElement('p');
+                        p.className = 'text-white/20 text-xs italic';
+                        p.textContent = 'Aucune mission.';
+                        container.appendChild(p);
+                        return;
+                    }
+                    sorted.forEach(a => {
+                        const row = document.createElement('div');
+                        row.className = 'bg-black/80 p-5 rounded border border-white/10 flex justify-between items-center';
+                        const info = document.createElement('div');
+                        const name = document.createElement('p');
+                        name.className = 'font-bold text-sm uppercase';
+                        name.textContent = a.clientName || '—';
+                        const meta = document.createElement('p');
+                        meta.className = 'text-red-500 text-[10px] font-bold uppercase tracking-tighter';
+                        meta.textContent = `${a.date} — ${a.time}`;
+                        info.appendChild(name);
+                        info.appendChild(meta);
+                        const btn = document.createElement('button');
+                        btn.className = 'text-red-500 text-[10px] font-bold';
+                        btn.type = 'button';
+                        btn.textContent = 'VIRER';
+                        btn.addEventListener('click', () => window.cancelAppt(a.id));
+                        row.appendChild(info);
+                        row.appendChild(btn);
+                        container.appendChild(row);
+                    });
+        }
+
+        renderCalendar();
+        window.addEventListener("scroll", () => {
+            document.querySelectorAll(".reveal").forEach(r => {
+                if (r.getBoundingClientRect().top < window.innerHeight - 100) r.classList.add("active");
+            });
+        });
+        function scrollToSection(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+        function showToast(m) {
+            const t = document.getElementById('toast');
+            t.textContent = m; t.style.opacity = '1'; t.style.transform = 'translate(-50%, 0)';
+            setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translate(-50%, 40px)'; }, 3000);
+        }
+        function toggleAdmin(s) { document.getElementById('adminModal').classList.toggle('hidden', !s); }
+        document.getElementById('adminToggle').onclick = () => {
+            toggleAdmin(true);
+            // focus first auth field
+            setTimeout(() => {
+                const u = document.getElementById('adminUserInput'); if (u) u.focus();
+            }, 100);
+        };
+    </script>
+</body>
+</html>
